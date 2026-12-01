@@ -48,6 +48,31 @@ prompted if it is not supplied).
 | `verify` | Check the integrity of every encrypted file in the vault | `--quiet` / `-q` — only show errors |
 | `hash` | Scan a directory and report groups of files with identical SHA-256 hashes | `--source` / `-s`, `--move` / `-m` — move duplicates to a directory |
 
+## Library surface
+
+The exported surface of the two library packages, as defined in the
+source, is:
+
+- `pkg/crypto` (`pkg/crypto/crypto.go`): constants `PBKDF2Iterations`
+  (600000), `SaltBytes` (32), `NonceBytes` (12) and `KeyBits` (256);
+  functions `DeriveKey`, `GenerateSalt`, `GenerateNonce`, `Encrypt`,
+  `Decrypt`, `EncryptFile`, `DecryptFile`, `Hash`, `HashString`,
+  `VerifyPassword` and `CreateVerifier`.
+- `pkg/storage` (`pkg/storage/storage.go`): the `FileStore` type with
+  constructor `NewFileStore` and methods `EncryptAndSave`,
+  `DecryptAndRead`, `Delete`, `ListFiles`, `ImportDirectory` and
+  `VerifyIntegrity`; the `FileInfo` record (`ID`, `Name`, `Size`,
+  `MimeType`, `Hash`, `CreatedAt`); and the package-level functions
+  `HashFiles` and `CopyFile`.
+
+> **Known defect (see TEST-PLAN.md):** `crypto.EncryptFile` discards
+> the GCM nonce returned by `crypto.Encrypt`, while
+> `storage.DecryptAndRead` treats the first 12 stored bytes as the
+> nonce — so files stored through `EncryptAndSave` cannot be decrypted
+> back, and `verify` cannot succeed on them. This is stated here
+> plainly; it is a code defect for the owning lane, not a documentation
+> matter, and no claim in this README should be read as overriding it.
+
 ## Development
 
 - Run the tests: `go test ./...`

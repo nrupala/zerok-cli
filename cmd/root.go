@@ -30,7 +30,7 @@ Examples:
   zerok-cli init --path ./vault --password mysecret
   zerok-cli import --path ./vault --source ~/photos
   zerok-cli verify --path ./vault
-  zerok-cli hash --path ./vault --dedup`,
+  zerok-cli hash --source ./folder --move ./duplicates`,
 }
 
 func Execute() error {
