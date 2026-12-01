@@ -15,11 +15,18 @@ import (
 	"github.com/zerok-vault/zerok-cli/pkg/crypto"
 )
 
+// FileStore is an encrypted file store rooted at BasePath: stored
+// files live there as "<id>.enc" files holding nonce-prepended
+// ciphertext, and Key is the vault key used to encrypt and decrypt
+// them.
 type FileStore struct {
 	BasePath string
 	Key      []byte
 }
 
+// NewFileStore creates the store directory at basePath (including
+// parents) when needed and returns a FileStore holding the given
+// vault key.
 func NewFileStore(basePath string, key []byte) (*FileStore, error) {
 	// Ensure base directory exists
 	if err := os.MkdirAll(basePath, 0755); err != nil {

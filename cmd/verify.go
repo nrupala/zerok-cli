@@ -91,6 +91,8 @@ var verifyCmd = &cobra.Command{
 
 var quiet bool
 
+// init registers the verify command on the root command and defines
+// its --quiet flag (only show errors).
 func init() {
 	rootCmd.AddCommand(verifyCmd)
 	verifyCmd.Flags().BoolVarP(&quiet, "quiet", "q", false, "Only show errors")
@@ -185,6 +187,8 @@ var hashCmd = &cobra.Command{
 
 var dedupeMove string
 
+// init registers the hash command on the root command and defines its
+// --source and --move flags.
 func init() {
 	rootCmd.AddCommand(hashCmd)
 	hashCmd.Flags().StringVarP(&sourcePath, "source", "s", "", "Source directory to scan")

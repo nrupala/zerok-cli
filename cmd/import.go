@@ -118,6 +118,8 @@ var importCmd = &cobra.Command{
 	},
 }
 
+// init registers the import command on the root command and defines
+// its --source and --dedup flags, marking --source as required.
 func init() {
 	rootCmd.AddCommand(importCmd)
 	importCmd.Flags().StringVarP(&sourcePath, "source", "s", "", "Source file or directory to import")

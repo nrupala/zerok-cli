@@ -77,6 +77,8 @@ var initCmd = &cobra.Command{
 	},
 }
 
+// init registers the init command on the root command and defines
+// its --force flag (overwrite an existing vault).
 func init() {
 	rootCmd.AddCommand(initCmd)
 	initCmd.Flags().BoolP("force", "f", false, "Overwrite existing vault")

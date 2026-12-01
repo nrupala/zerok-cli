@@ -8,6 +8,10 @@ import (
 	"testing"
 )
 
+// TestEncryptDecryptRoundTrip checks the salt and derived-key sizes,
+// that Encrypt produces ciphertext different from the plaintext with a
+// full-size nonce, and that Decrypt with the same key returns the
+// exact original plaintext.
 func TestEncryptDecryptRoundTrip(t *testing.T) {
 	salt, err := GenerateSalt()
 	if err != nil {
@@ -42,6 +46,8 @@ func TestEncryptDecryptRoundTrip(t *testing.T) {
 	}
 }
 
+// TestDecryptWrongKeyFails checks that decrypting with a key derived
+// from a different password fails instead of returning plaintext.
 func TestDecryptWrongKeyFails(t *testing.T) {
 	salt, err := GenerateSalt()
 	if err != nil {
@@ -59,6 +65,9 @@ func TestDecryptWrongKeyFails(t *testing.T) {
 	}
 }
 
+// TestVerifierRoundTrip checks that a verifier created for a key
+// accepts the correct password and rejects a wrong one through
+// VerifyPassword.
 func TestVerifierRoundTrip(t *testing.T) {
 	salt, err := GenerateSalt()
 	if err != nil {
@@ -77,6 +86,9 @@ func TestVerifierRoundTrip(t *testing.T) {
 	}
 }
 
+// TestSaltsAndNoncesAreUnique checks that two generated salts are
+// never identical. (Despite the name, the test body exercises salts
+// only.)
 func TestSaltsAndNoncesAreUnique(t *testing.T) {
 	a, err := GenerateSalt()
 	if err != nil {

@@ -33,15 +33,24 @@ Examples:
   zerok-cli hash --source ./folder --move ./duplicates`,
 }
 
+// Execute runs the root command (and whichever subcommand the user
+// selected), returning any error from command execution to main,
+// which prints it and exits non-zero.
 func Execute() error {
 	return rootCmd.Execute()
 }
 
+// init registers the persistent --path and --password flags shared by
+// all subcommands: --path selects the vault directory and --password
+// supplies the vault password (prompted for when not provided).
 func init() {
 	rootCmd.PersistentFlags().StringVarP(&vaultPath, "path", "p", "./vault", "Path to vault directory")
 	rootCmd.PersistentFlags().StringVarP(&password, "password", "w", "", "Vault password (prompted if not provided)")
 }
 
+// getVaultPath returns the configured vault path, falling back to a
+// "vault" directory under the current working directory when the
+// --path flag value is empty.
 func getVaultPath() string {
 	if vaultPath == "" {
 		cwd, _ := os.Getwd()
@@ -50,6 +59,8 @@ func getVaultPath() string {
 	return vaultPath
 }
 
+// getPassword returns the --password flag value when one was given;
+// otherwise it prompts on stdout and reads one line from stdin.
 func getPassword() string {
 	if password != "" {
 		return password
@@ -60,6 +71,8 @@ func getPassword() string {
 	return pwd
 }
 
+// ensureVaultDir creates the vault directory (including parents) when
+// it does not already exist, and does nothing when it does.
 func ensureVaultDir() error {
 	path := getVaultPath()
 	if _, err := os.Stat(path); os.IsNotExist(err) {
