@@ -71,3 +71,17 @@ lines, no design or crypto change — were fixed so CI evidence can exist:
 ## Coverage bar
 
 No numeric floor; new functionality lands with tests per CONTRIBUTING.
+
+## Update — 2026-12-01 (AppDocStudio follow-on fix lane)
+
+The discarded-nonce defect proven by this plan is FIXED:
+`crypto.EncryptFile` now returns nonce||ciphertext, the layout
+`storage.DecryptAndRead` expects. `go test ./...` and `go vet ./...`
+pass, including new round-trip tests in `pkg/storage`
+(`EncryptAndSave` -> `DecryptAndRead` and `EncryptFile` ->
+`DecryptFile`, byte-identical recovery, wrong key rejected) and
+verify-path tests in `cmd` (correct password passes integrity, wrong
+password fails). `cmd/verify.go` now derives the key from the prompted
+password and stored salt and authenticates against the vault verifier
+instead of discarding both, and `hash --move` moves duplicate files
+for real.

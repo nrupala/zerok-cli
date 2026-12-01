@@ -86,13 +86,22 @@ func Decrypt(key []byte, nonce []byte, ciphertext []byte) ([]byte, error) {
 	return plaintext, nil
 }
 
-// EncryptFile encrypts a file and returns nonce + ciphertext
+// EncryptFile encrypts a file and returns nonce + ciphertext.
+//
+// The stored layout is nonce (NonceBytes) followed by the GCM
+// ciphertext — the layout storage.DecryptAndRead already expects
+// when it treats the first NonceBytes of a stored file as the nonce.
+// (Fixed 2026-12-01: this function previously discarded the nonce
+// returned by Encrypt, which made every stored file undecryptable.)
 func EncryptFile(key []byte, data []byte) (encrypted []byte, err error) {
-	ciphertext, _, err := Encrypt(key, data)
+	ciphertext, nonce, err := Encrypt(key, data)
 	if err != nil {
 		return nil, err
 	}
-	return ciphertext, nil
+	result := make([]byte, 0, NonceBytes+len(ciphertext))
+	result = append(result, nonce...)
+	result = append(result, ciphertext...)
+	return result, nil
 }
 
 // DecryptFile decrypts a file given nonce + ciphertext

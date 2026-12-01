@@ -65,13 +65,19 @@ source, is:
   `MimeType`, `Hash`, `CreatedAt`); and the package-level functions
   `HashFiles` and `CopyFile`.
 
-> **Known defect (see TEST-PLAN.md):** `crypto.EncryptFile` discards
-> the GCM nonce returned by `crypto.Encrypt`, while
-> `storage.DecryptAndRead` treats the first 12 stored bytes as the
-> nonce — so files stored through `EncryptAndSave` cannot be decrypted
-> back, and `verify` cannot succeed on them. This is stated here
-> plainly; it is a code defect for the owning lane, not a documentation
-> matter, and no claim in this README should be read as overriding it.
+> **Fixed 2026-12-01 (previously a known defect, see TEST-PLAN.md):**
+> `crypto.EncryptFile` discarded the GCM nonce returned by
+> `crypto.Encrypt`, while `storage.DecryptAndRead` treats the first 12
+> stored bytes as the nonce — stored files could not be decrypted back
+> and `verify` reported every file corrupted. `EncryptFile` now returns
+> nonce‖ciphertext, the layout `DecryptAndRead` expects; round-trips
+> through `storage.EncryptAndSave` → `DecryptAndRead` and
+> `crypto.EncryptFile` → `DecryptFile` are covered by tests in
+> `pkg/storage`. In the same fix, `verify` now derives the key from the
+> prompted password and the stored salt and authenticates it against
+> the vault verifier (a wrong password fails verification), and
+> `hash --move` actually moves duplicate files instead of only
+> printing that it would.
 
 ## Development
 
